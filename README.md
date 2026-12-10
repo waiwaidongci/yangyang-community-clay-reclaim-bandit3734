@@ -45,6 +45,7 @@ service/             业务服务包
     dispatch.py        Issue reproducible online decisions, manage leases, and gate shadow promotion.
     editions.py        Prepare an immutable candidate edition and compare-and-swap its active head.
     events.py          Attribute feedback and report bounded samples by publication epoch.
+    inspection_book.py 回泥桶抽检簿：十二签组合优化、领签回单与停桶重排。
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
@@ -63,4 +64,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [抽检簿（回泥桶污染抽检）](docs/INSPECTION_BOOK.md)，演示夹具 `fixtures/inspection-book.json`
 - [备份与恢复](docs/OPERATIONS.md)

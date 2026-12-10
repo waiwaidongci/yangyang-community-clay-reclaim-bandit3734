@@ -143,3 +143,65 @@ Content-Type: application/json
   "weight_g": 800,
   "max_reject_g": 250
 }
+
+###
+
+# 抽检簿：站长在选桶处开簿（甲乙两桶、两种污染情形、两种查法）
+POST {{base}}/v1/actions/open-inspection-ledger
+Content-Type: application/json
+
+{
+  "ledger_id": "kiln-batch-7",
+  "at": 100,
+  "bins": ["jia", "yi"],
+  "scenarios": [
+    {"name": "jia_dirty", "dirty_bins": ["jia"]},
+    {"name": "yi_dirty", "dirty_bins": ["yi"]}
+  ],
+  "methods": [
+    {"name": "check_jia", "bins": ["jia"], "cost_g": 1},
+    {"name": "check_yi", "bins": ["yi"], "cost_g": 3}
+  ],
+  "target_guarantee": 6,
+  "total_budget_g": 12
+}
+
+###
+
+# 逐档整克损耗上限的保底签数与填法
+POST {{base}}/v1/actions/inspection-budget-table
+Content-Type: application/json
+
+{"ledger_id": "kiln-batch-7"}
+
+###
+
+# 窑工实办目标：保 6 签、损 12 克，返回缺签/超克与帕累托前沿
+POST {{base}}/v1/actions/plan-inspection-ledger
+Content-Type: application/json
+
+{"ledger_id": "kiln-batch-7", "target_guarantee": 6, "total_budget_g": 12}
+
+###
+
+# 清泥工摸一枚未使用签号领样
+POST {{base}}/v1/actions/draw-inspection-slip
+Content-Type: application/json
+
+{"ledger_id": "kiln-batch-7", "at": 101}
+
+###
+
+# 晚到污染记录停桶，停用含该桶的查法并重排余签
+POST {{base}}/v1/actions/suspend-reclaim-bin
+Content-Type: application/json
+
+{"ledger_id": "kiln-batch-7", "bin": "jia", "at": 120, "reason": "late-note"}
+
+###
+
+# 回读余签桶号、保签数、耗泥量与各情形覆盖
+POST {{base}}/v1/actions/read-inspection-ledger
+Content-Type: application/json
+
+{"ledger_id": "kiln-batch-7"}

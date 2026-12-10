@@ -1,0 +1,107 @@
+[
+  {
+    "action": "open-inspection-ledger",
+    "data": {
+      "ledger_id": "kiln-batch-7",
+      "at": 100,
+      "bins": ["jia", "yi"],
+      "scenarios": [
+        {"name": "jia_dirty", "dirty_bins": ["jia"]},
+        {"name": "yi_dirty", "dirty_bins": ["yi"]}
+      ],
+      "methods": [
+        {"name": "check_jia", "bins": ["jia"], "cost_g": 1},
+        {"name": "check_yi", "bins": ["yi"], "cost_g": 3}
+      ],
+      "target_guarantee": 6,
+      "total_budget_g": 12
+    },
+    "expect": {
+      "opened": true,
+      "feasible": false,
+      "deficit": 0,
+      "excess_g": 12,
+      "generation": 1
+    }
+  },
+  {
+    "action": "inspection-budget-table",
+    "data": {"ledger_id": "kiln-batch-7"},
+    "expect": {
+      "ledger": "kiln-batch-7",
+      "remaining_slips": 12,
+      "sunk_g": 0,
+      "minimum_full_cap_g": 12
+    }
+  },
+  {
+    "action": "plan-inspection-ledger",
+    "data": {"ledger_id": "kiln-batch-7", "target_guarantee": 6, "total_budget_g": 12},
+    "expect": {
+      "ledger": "kiln-batch-7",
+      "feasible": false,
+      "deficit": 0,
+      "excess_g": 12,
+      "remaining_slips": 12
+    }
+  },
+  {
+    "action": "apply-inspection-plan",
+    "data": {"ledger_id": "kiln-batch-7", "target_guarantee": 6, "total_budget_g": 12},
+    "expect": {
+      "ledger": "kiln-batch-7",
+      "feasible": false,
+      "deficit": 0,
+      "excess_g": 12,
+      "generation": 2
+    }
+  },
+  {
+    "action": "read-inspection-ledger",
+    "data": {"ledger_id": "kiln-batch-7"},
+    "expect": {
+      "ledger_id": "kiln-batch-7",
+      "remaining_slips": 12,
+      "used_slips": 0,
+      "sunk_g": 0,
+      "guarantee": 6,
+      "slip_count": 12
+    }
+  },
+  {
+    "action": "suspend-reclaim-bin",
+    "data": {"ledger_id": "kiln-batch-7", "bin": "jia", "at": 120, "reason": "late-note"},
+    "expect": {
+      "suspended": true,
+      "ledger": "kiln-batch-7",
+      "bin": "jia",
+      "disabled_methods": ["check_jia"],
+      "remaining_slips": 12,
+      "guarantee": 0,
+      "stopped": false
+    }
+  },
+  {
+    "action": "read-inspection-ledger",
+    "data": {"ledger_id": "kiln-batch-7"},
+    "expect": {
+      "ledger_id": "kiln-batch-7",
+      "remaining_slips": 12,
+      "suspended_bins": ["jia"],
+      "guarantee": 0
+    }
+  },
+  {
+    "action": "suspend-reclaim-bin",
+    "data": {"ledger_id": "kiln-batch-7", "bin": "yi", "at": 121, "reason": "late-note"},
+    "expect": {
+      "suspended": true,
+      "ledger": "kiln-batch-7",
+      "bin": "yi",
+      "disabled_methods": ["check_jia", "check_yi"],
+      "remaining_slips": 12,
+      "guarantee": 0,
+      "stopped": true
+    }
+  }
+]

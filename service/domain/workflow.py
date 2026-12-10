@@ -1,5 +1,5 @@
 """Wire the operator's actions to publication, input, and exposure transactions."""
-from . import dispatch, editions, events, live_sources, strategy
+from . import dispatch, editions, events, inspection_book, live_sources, strategy
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     live_sources.configure(db)
     dispatch.configure(db)
     events.configure(db)
+    inspection_book.configure(db)
 
 
 def publish(db, data):
@@ -65,7 +66,18 @@ ACTIONS = {
     'read-feedback-summary': lambda db, data: events.summary(db, data, strategy),
     'unresolved-feedback': lambda db, data: events.unresolved(db, data, strategy),
     'sample-outcomes': lambda db, data: events.sample(db, data, strategy),
+    # 抽检簿（回泥桶污染抽检）：开簿、目标规划、实办、分档表、领签/回单/停桶/回读。
+    'open-inspection-ledger': inspection_book.open_ledger,
+    'plan-inspection-ledger': inspection_book.plan_ledger,
+    'apply-inspection-plan': inspection_book.apply_plan,
+    'inspection-budget-table': inspection_book.budget_table,
+    'draw-inspection-slip': lambda db, data: inspection_book.draw_slip(db, data, LEDGER_RNG),
+    'submit-inspection-receipt': inspection_book.submit_receipt,
+    'suspend-reclaim-bin': inspection_book.suspend_bin,
+    'read-inspection-ledger': inspection_book.snapshot,
 }
+# 模块级随机源；SQLite 写事务（BEGIN IMMEDIATE）已保证并发领签互斥。
+LEDGER_RNG = inspection_book.RandomSource()
 if strategy.SHADOW:
     ACTIONS['mirror-search-query'] = lambda db, data: dispatch.mirror(db, data, strategy)
 
